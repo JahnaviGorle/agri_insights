@@ -1,73 +1,103 @@
-# Welcome to your Lovable project
+# AgriPredict 🌾 - Market Insights Platform
 
-## Project info
+AgriPredict is a modern web application that provides machine learning-powered **Price Prediction** and **Demand Forecasting** for agricultural commodities, specifically optimized for **Andhra Pradesh**.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 🚀 Project Overview
 
-## How can I edit this code?
+The project consists of two main parts:
+1.  **Backend**: A FastAPI server (Python) that serves ML models trained on historical agricultural data.
+2.  **Frontend**: A responsive React dashboard (Vite + TypeScript) with a premium UI for user interaction.
 
-There are several ways of editing your application.
+---
 
-**Use Lovable**
+## 🛠️ Prerequisites
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Before you begin, ensure you have the following installed:
+*   **Node.js**: v22 or higher (Highly recommended to use NVM)
+*   **Python**: v3.8 to v3.11
+*   **Git**
 
-Changes made via Lovable will be committed automatically to this repo.
+---
 
-**Use your preferred IDE**
+## 🐍 Backend Setup (Python)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+The backend is located in the `backend/` directory. It uses FastAPI and Scikit-learn.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+1.  **Navigate to the backend folder**:
+    ```bash
+    cd backend
+    ```
 
-Follow these steps:
+2.  **Create and activate a virtual environment**:
+    ```bash
+    # Create environment
+    python -m venv venv
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+    # Activate on Windows
+    .\venv\Scripts\activate
+    ```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+3.  **Install dependencies**:
+    ```bash
+    pip install -r requirements.txt
+    ```
 
-# Step 3: Install the necessary dependencies.
-npm i
+4.  **Train the ML Models** (Optional but recommended for consistency):
+    ```bash
+    python train_models.py
+    ```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+5.  **Start the API Server**:
+    ```bash
+    python main.py
+    ```
+    *The API will be available at [http://localhost:8000](http://localhost:8000).*
 
-**Edit a file directly in GitHub**
+---
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## 💻 Frontend Setup (React)
 
-**Use GitHub Codespaces**
+The frontend is located in the project root.
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+1.  **Navigate to the project root**:
+    ```bash
+    cd ..
+    ```
 
-## What technologies are used for this project?
+2.  **Ensure you are using Node v22**:
+    ```bash
+    nvm use 22.11.0
+    ```
 
-This project is built with:
+3.  **Install dependencies**:
+    ```bash
+    npm install
+    ```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+4.  **Start the development server**:
+    ```bash
+    npm run dev
+    ```
+    *The dashboard will be available at [http://localhost:8080](http://localhost:8080).*
 
-## How can I deploy this project?
+---
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## 📊 Features & regional Scope
 
-## Can I connect a custom domain to my Lovable project?
+*   **Region**: Exclusively optimized for **Andhra Pradesh**.
+*   **Markets**: Banaganapalli, Alur, Kurnool, Adoni, Yemmiganur, Tuni, Nandyal, Chintapally, Rapur.
+*   **Crop Groups**: Millet and Oilseeds.
+*   **Units**: Prices are predicted in **₹/kg**.
 
-Yes, you can!
+---
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## 🧪 Testing the Connection
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Once both servers are running:
+1.  Open [http://localhost:8080/dashboard](http://localhost:8080/dashboard).
+2.  In the **Price Prediction** form, enter the crop details and click **"Predict Price"**.
+3.  The frontend will call the FastAPI endpoint at `localhost:8000/predict_price` and display the result.
+
+---
+
+Made with ❤️ for the Agriculture sector.

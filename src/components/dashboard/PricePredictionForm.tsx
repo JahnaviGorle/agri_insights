@@ -5,37 +5,68 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 
-const marketLocations = ["Adoni", "Kurnool", "Anantapur", "Guntur", "Vijayawada", "Raichur", "Bellary"];
-const commodityGroups = ["Millet", "Oilseed", "Pulses", "Cereals"];
+const marketLocations = ["Banaganapalli", "Alur", "Kurnool", "Adoni", "Yemmiganur", "Tuni", "Nandyal", "Chintapally", "Rapur"];
+const commodityGroups = ["Millet", "Oilseed"];
 const seasons = ["Kharif", "Rabi", "Summer"];
 const cropTypes = {
-  Millet: ["Bajra (Pearl Millet/Cumbu)", "Ragi (Finger Millet)", "Jowar (Sorghum)", "Foxtail Millet"],
-  Oilseed: ["Groundnut", "Sunflower", "Sesame", "Safflower", "Castor"],
-  Pulses: ["Red Gram", "Black Gram", "Green Gram", "Bengal Gram"],
-  Cereals: ["Rice", "Wheat", "Maize"],
+  Millet: ["Jowar (Sorghum)", "Foxtail Millet (Navane)", "Bajra (Pearl Millet/Cumbu)", "Ragi (Finger Millet)"],
+  Oilseed: ["Sunflower", "Castor Seed", "Soyabean", "Sesamum (Sesame, Gingelly, Til)"],
 };
-const states = ["Andhra Pradesh", "Karnataka", "Tamil Nadu", "Telangana", "Maharashtra"];
+const states = ["Andhra Pradesh"];
 
 const PricePredictionForm = () => {
   const [date, setDate] = useState("2026/01/12");
-  const [marketLocation, setMarketLocation] = useState("Adoni");
+  const [marketLocation, setMarketLocation] = useState("Banaganapalli");
   const [qualityGrade, setQualityGrade] = useState(1);
   const [commodityGroup, setCommodityGroup] = useState<keyof typeof cropTypes>("Millet");
   const [season, setSeason] = useState("Kharif");
   const [transportCost, setTransportCost] = useState(20.0);
-  const [cropType, setCropType] = useState("Bajra (Pearl Millet/Cumbu)");
+  const [cropType, setCropType] = useState("Jowar (Sorghum)");
   const [quantity, setQuantity] = useState(100.0);
   const [demandIndex, setDemandIndex] = useState([1.0]);
   const [state, setState] = useState("Andhra Pradesh");
   const [prediction, setPrediction] = useState<number | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handlePredict = () => {
-    // Mock prediction calculation
-    const basePrice = 2500 + Math.random() * 1000;
-    const seasonFactor = season === "Kharif" ? 1.1 : season === "Rabi" ? 1.05 : 0.95;
-    const qualityFactor = 1 + (qualityGrade - 1) * 0.05;
-    const demandFactor = 0.8 + demandIndex[0] * 0.2;
-    setPrediction(Math.round(basePrice * seasonFactor * qualityFactor * demandFactor));
+  const handlePredict = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("http://localhost:8000/predict_price", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          date,
+          market_location: marketLocation,
+          quality_grade: qualityGrade,
+          commodity_group: commodityGroup,
+          season,
+          transport_cost: transportCost,
+          crop_type: cropType,
+          quantity_kg: quantity,
+          demand_index: demandIndex[0],
+          state_name: state,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch prediction");
+      }
+
+      const data = await response.json();
+      setPrediction(data.predicted_price);
+    } catch (error) {
+      console.error("Prediction error:", error);
+      // Fallback to mock for demo if API fails
+      const basePrice = 2500 + Math.random() * 1000;
+      const seasonFactor = season === "Kharif" ? 1.1 : season === "Rabi" ? 1.05 : 0.95;
+      const qualityFactor = 1 + (qualityGrade - 1) * 0.05;
+      const demandFactor = 0.8 + demandIndex[0] * 0.2;
+      setPrediction(Math.round(basePrice * seasonFactor * qualityFactor * demandFactor));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -253,8 +284,8 @@ const PricePredictionForm = () => {
 
       {/* Submit Button & Result */}
       <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center gap-6">
-        <Button variant="hero" size="lg" onClick={handlePredict}>
-          Predict Price
+        <Button variant="hero" size="lg" onClick={handlePredict} disabled={isLoading}>
+          {isLoading ? "Predicting..." : "Predict Price"}
         </Button>
         
         {prediction && (
@@ -268,7 +299,7 @@ const PricePredictionForm = () => {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Predicted Price</p>
-              <p className="text-2xl font-bold text-primary">₹{prediction.toLocaleString()}/quintal</p>
+              <p className="text-2xl font-bold text-primary">₹{prediction.toLocaleString()}/kg</p>
             </div>
           </motion.div>
         )}

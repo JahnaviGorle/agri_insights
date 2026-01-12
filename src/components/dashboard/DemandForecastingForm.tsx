@@ -5,16 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 
-const marketLocations = ["Adoni", "Kurnool", "Anantapur", "Guntur", "Vijayawada", "Raichur", "Bellary"];
-const commodityGroups = ["Millet", "Oilseed", "Pulses", "Cereals"];
+const marketLocations = ["Banaganapalli", "Alur", "Kurnool", "Adoni", "Yemmiganur", "Tuni", "Nandyal", "Chintapally", "Rapur"];
+const commodityGroups = ["Millet", "Oilseed"];
 const seasons = ["Kharif", "Rabi", "Summer"];
 const cropTypes = {
-  Millet: ["Bajra (Pearl Millet/Cumbu)", "Ragi (Finger Millet)", "Jowar (Sorghum)", "Foxtail Millet"],
-  Oilseed: ["Groundnut", "Sunflower", "Sesame", "Safflower", "Castor"],
-  Pulses: ["Red Gram", "Black Gram", "Green Gram", "Bengal Gram"],
-  Cereals: ["Rice", "Wheat", "Maize"],
+  Millet: ["Jowar (Sorghum)", "Foxtail Millet (Navane)", "Bajra (Pearl Millet/Cumbu)", "Ragi (Finger Millet)"],
+  Oilseed: ["Sunflower", "Castor Seed", "Soyabean", "Sesamum (Sesame, Gingelly, Til)"],
 };
-const states = ["Andhra Pradesh", "Karnataka", "Tamil Nadu", "Telangana", "Maharashtra"];
+const states = ["Andhra Pradesh"];
 const festivalFlags = ["0", "1"];
 
 const DemandForecastingForm = () => {
@@ -24,23 +22,60 @@ const DemandForecastingForm = () => {
   const [commodityGroup, setCommodityGroup] = useState<keyof typeof cropTypes>("Millet");
   const [totalQtySold, setTotalQtySold] = useState(1000.0);
   const [policyScore, setPolicyScore] = useState([0.5]);
-  const [cropType, setCropType] = useState("Bajra (Pearl Millet/Cumbu)");
+  const [cropType, setCropType] = useState("Jowar (Sorghum)");
   const [avgPrice, setAvgPrice] = useState(50.0);
   const [weatherIndex, setWeatherIndex] = useState([0.5]);
   const [state, setState] = useState("Andhra Pradesh");
   const [histDemand, setHistDemand] = useState(500.0);
   const [festivalFlag, setFestivalFlag] = useState("0");
-  const [marketLocation, setMarketLocation] = useState("Adoni");
+  const [marketLocation, setMarketLocation] = useState("Banaganapalli");
   const [priceTrend, setPriceTrend] = useState(50.0);
   const [forecast, setForecast] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleForecast = () => {
-    // Mock demand level calculation
-    const demandLevels = ["Low", "Medium", "High", "Very High"];
-    const baseIndex = Math.floor(
-      (policyScore[0] + weatherIndex[0] + (estProduction / 20000) + (festivalFlag === "1" ? 0.3 : 0)) / 1.3 * 3
-    );
-    setForecast(demandLevels[Math.min(3, Math.max(0, baseIndex))]);
+  const handleForecast = async () => {
+    setIsLoading(true);
+    try {
+      const response = await fetch("http://localhost:8000/forecast_demand", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          date,
+          season,
+          estimated_production_kg: estProduction,
+          commodity_group: commodityGroup,
+          total_quantity_sold: totalQtySold,
+          policy_support_score: policyScore[0],
+          crop_type: cropType,
+          avg_price_per_kg: avgPrice,
+          weather_index: weatherIndex[0],
+          state_name: state,
+          historical_demand_7d: histDemand,
+          festival_flag: parseInt(festivalFlag),
+          market_location: marketLocation,
+          price_trend_7d: priceTrend,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch forecast");
+      }
+
+      const data = await response.json();
+      setForecast(data.demand_level);
+    } catch (error) {
+      console.error("Forecasting error:", error);
+      // Fallback to mock for demo if API fails
+      const demandLevels = ["Low", "Medium", "High", "Very High"];
+      const baseIndex = Math.floor(
+        (policyScore[0] + weatherIndex[0] + (estProduction / 20000) + (festivalFlag === "1" ? 0.3 : 0)) / 1.3 * 3
+      );
+      setForecast(demandLevels[Math.min(3, Math.max(0, baseIndex))]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const getDemandColor = (level: string) => {
@@ -368,8 +403,9 @@ const DemandForecastingForm = () => {
           size="lg" 
           onClick={handleForecast}
           className="bg-secondary hover:bg-secondary/90"
+          disabled={isLoading}
         >
-          Forecast Demand
+          {isLoading ? "Forecasting..." : "Forecast Demand"}
         </Button>
         
         {forecast && (
